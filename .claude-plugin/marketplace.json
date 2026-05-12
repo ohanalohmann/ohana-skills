@@ -1,0 +1,19 @@
+{
+  "name": "ohana-skills",
+  "owner": {
+    "name": "Ohana Lohmann",
+    "email": "ohana.lohmann@ckl.io"
+  },
+  "metadata": {
+    "description": "Ohana's personal Claude Code skills marketplace — PM tooling and project-specific contexts.",
+    "version": "0.1.0",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "ohana-pm",
+      "source": "./plugins/ohana-pm",
+      "description": "PM toolkit: status reports, sprint planning, weekly to-do, prototypes, and per-project contexts (Fazenda Guanabara, sOSSiety, LinkFin)."
+    }
+  ]
+}
