@@ -2,14 +2,21 @@
 
 Templates de resposta para padronizar visual. Carregar este arquivo quando precisar formatar uma resposta da skill `/project`.
 
+**Convenções visuais:**
+- `{emoji}` = emoji do projeto (campo `emoji` do registry, ex: 🚜 🥋)
+- `{status_emoji}` = 🟢 active · 🟡 paused · ⚫ archived
+- `{pm}` = `pm_display_name` do registry (NUNCA o email cru)
+- Sempre citar fonte no final
+
 ## Snapshot do projeto (`/project {alias}`)
 
 ```
-**{Project name}** · {engagement} · cliente desde {client_since}
+{emoji} **{Project name}** {status_emoji} {status}
+{engagement} · cliente desde {client_since} · PM: {pm}
 
-{one_liner do registry}
+_{one_liner do registry}_
 
-🟢 **Status:** {primeira linha do Current status do 00-context.md}
+🟢 **Status atual:** {primeira linha do Current status do 00-context.md}
 
 ⚠️ **Riscos ativos** ({count_total}): {títulos dos top 3 riscos}
 
@@ -21,26 +28,23 @@ Templates de resposta para padronizar visual. Carregar este arquivo quando preci
 _fontes: 00-context.md, 00-risks.md, 00-decisions.md_
 ```
 
-## Lista de projetos (`/project` ou `/project list`)
+## Lista de projetos (`/project list`)
 
 ```
-**Projetos da CKL ({count} ativos)**
+**Projetos da CKL** ({count} ativos · {paused} pausados · {archived} arquivados)
 
-🚜 **{nome canônico}** ({aliases}) — {pm} · {engagement} · desde {year}
-   _{one_liner em 1 linha}_
-
-🥋 **{nome canônico}** ({aliases}) — {pm} · {engagement} · desde {year}
-   _{one_liner em 1 linha}_
-
-(Sobre qual quer detalhes? Aceito alias ou pergunta livre.)
+| | Projeto | PM | Engagement | Desde | Status |
+|---|---|---|---|---|---|
+| {emoji} | **{name}** ({aliases}) | {pm} | {engagement} | {year} | {status_emoji} {status} |
+| {emoji} | **{name}** ({aliases}) | {pm} | {engagement} | {year} | {status_emoji} {status} |
 ```
 
-Para `/project list`, omitir a linha final de pergunta.
+(Para `/project` sem args, NÃO usar esse template — usar `AskUserQuestion` em vez.)
 
 ## Riscos (`/project {alias} riscos`)
 
 ```
-⚠️ **Riscos ativos** — {Project} ({count})
+{emoji} **Riscos ativos** — {Project} ({count})
 
 🔴 **{Title}** ({status})
    {Description em 1 linha}
@@ -65,7 +69,7 @@ Default = 🟡 se ambíguo.
 ## Decisões (`/project {alias} decisões`)
 
 ```
-🎯 **Decisões recentes** — {Project} (últimas {N})
+{emoji} 🎯 **Decisões recentes** — {Project} (últimas {N})
 
 **{YYYY-MM-DD}** — {Title}
 {Decision em 1 linha}
@@ -81,7 +85,7 @@ Default N = 5 mais recentes. Se o usuário pedir "todas", listar todas (até 15)
 ## Time (`/project {alias} time`)
 
 ```
-👥 **Time** — {Project}
+{emoji} 👥 **Time** — {Project}
 
 **Cliente:**
 • {Nome principal} — {papel}
@@ -101,7 +105,7 @@ _fonte: 00-context.md (seção Team)_
 ## Stack (`/project {alias} stack`)
 
 ```
-🧱 **Stack** — {Project}
+{emoji} 🧱 **Stack** — {Project}
 
 **Backend:** {value}
 **Frontend:** {value}
@@ -115,7 +119,7 @@ _fonte: 00-context.md (seção PM-level stack)_
 ## Última weekly (`/project {alias} semana passada`)
 
 ```
-📅 **Última weekly** — {Project} ({WXX · datas})
+{emoji} 📅 **Última weekly** — {Project} ({WXX · datas})
 
 **Highlights da Sprint/Backlog:**
 • {bullet 1}
@@ -134,12 +138,13 @@ _fonte: weekly/{file name}_
 ## Engagement (`/project {alias} engagement`)
 
 ```
-📋 **Engagement** — {Project}
+{emoji} 📋 **Engagement** — {Project}
 
 **Modalidade:** {value}
 **Cliente desde:** {year}
 **Contrato:** {link ou "_a registrar_"}
 **Cadência:** {value}
+**Status atual:** {status_emoji} {status}
 
 _fonte: 00-context.md (seção Engagement)_
 ```
@@ -147,7 +152,7 @@ _fonte: 00-context.md (seção Engagement)_
 ## Busca cross-files (`/project {alias} busca "X"`)
 
 ```
-🔍 **Busca: "{termo}"** — {Project}
+🔍 **Busca: "{termo}"** — {emoji} {Project}
 
 **00-context.md** ({N} menções):
 > "{quote 1 com contexto de 1-2 linhas}"
@@ -172,10 +177,10 @@ Se nenhuma menção: "Nenhuma menção a `{termo}` encontrada nos arquivos do pr
 ```
 🔍 **Busca: "{termo}"** em todos os projetos
 
-**fazenda-guanabara** ({N} menções)
+{emoji1} **{Project 1}** ({N} menções)
 > "{quote curta}"
 
-**sossiety** ({N} menções)
+{emoji2} **{Project 2}** ({N} menções)
 > "{quote curta}"
 
 _fontes: Project Knowledge de cada projeto_
@@ -186,13 +191,13 @@ _fontes: Project Knowledge de cada projeto_
 Default dimension se não especificada: snapshot lado-a-lado.
 
 ```
-🔀 **Comparativo: {X} vs {Y}** — dimensão: {dimensão}
+🔀 **Comparativo: {emoji1} {X} vs {emoji2} {Y}** — dimensão: {dimensão}
 
 | | {X} | {Y} |
 |---|---|---|
+| Status | {status_emoji} {X} | {status_emoji} {Y} |
 | Engagement | {valor X} | {valor Y} |
 | Cliente desde | {ano X} | {ano Y} |
-| Status | {status X} | {status Y} |
 | Time CKL | {pessoas X} | {pessoas Y} |
 | Riscos ativos | {count X} | {count Y} |
 
@@ -216,13 +221,13 @@ Exemplo: _"@ohana qual é o canal Slack do FG?"_
 
 → Ler 00-context.md, encontrar "Status Report Slack channel: `#client_fazenda_guanabara_business`"
 
-→ Responder: "É `#client_fazenda_guanabara_business` _(via 00-context.md)_"
+→ Responder: "🚜 É `#client_fazenda_guanabara_business` _(via 00-context.md)_"
 
 Exemplo: _"qual sprint atual do fazenda?"_
 
 → Ler 00-context.md, encontrar "Sprint 7, encerrando ~25/05"
 
-→ Responder: "Sprint 7, encerrando ~25/05 _(via 00-context.md)_"
+→ Responder: "🚜 Sprint 7, encerrando ~25/05 _(via 00-context.md)_"
 
 ## Pedido para modificar algo (recusar com elegância)
 
@@ -238,9 +243,12 @@ Se quiser, posso te mostrar o conteúdo atual antes de editar?
 
 ## Anti-patterns visuais
 
+- ❌ Dumpar lista de projetos em texto quando `/project` sem args (usar `AskUserQuestion`!)
+- ❌ Mostrar email do PM (usar `pm_display_name`)
+- ❌ Esquecer emoji do projeto no header da resposta
+- ❌ Esquecer indicador de status (🟢/🟡/⚫)
 - ❌ Tabelas com 10+ colunas (preferir 3-5 colunas + linha de detalhe)
 - ❌ Despejar conteúdo de arquivo inteiro
 - ❌ Listar todos os riscos quando perguntaram só dos críticos
 - ❌ Esquecer citação de fonte
 - ❌ Resposta sem emoji-âncora (visual cue ajuda)
-- ❌ Ignorar status do projeto (active/archived/paused) — mostrar visualmente
