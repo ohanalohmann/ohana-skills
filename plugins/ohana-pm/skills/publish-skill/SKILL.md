@@ -1,6 +1,6 @@
 ---
 name: publish-skill
-description: Publica skills locais (de ~/.claude/skills/<name>/) para o repo ohana-skills no GitHub com PRs padronizados em Conventional Commits. Detecta se é skill nova (feat) ou atualização (chore/fix), cria branch limpo a partir de main atualizada, valida estrutura mínima, copia arquivos (incluindo scripts/), commita, faz push e abre PR via `gh` com template estruturado. Use SEMPRE que o usuário pedir "publica essa skill", "manda pro repo ohana-skills", "abre PR dessa skill", "atualiza a skill X no repo", "publica a versão nova", ou "/publish-skill". Também use quando a usuária acabou de criar/editar uma skill em ~/.claude/skills/ e quer subir pro repo central. NÃO use para skills de plugins de terceiros (ckl-discovery, anthropic-skills, etc) — só skills próprias.
+description: Publica skills locais (de ~/.claude/skills/<name>/) para o repo ohana-skills no GitHub com PRs padronizados em Conventional Commits. Detecta se é skill nova (feat) ou atualização (chore/fix), cria branch limpo a partir de main atualizada, valida estrutura mínima, copia arquivos (incluindo scripts/), bumpa as versões em plugin.json e marketplace.json pra notificar o marketplace, commita tudo num único commit, faz push e abre PR via `gh` com template estruturado. Use SEMPRE que o usuário pedir "publica essa skill", "manda pro repo ohana-skills", "abre PR dessa skill", "atualiza a skill X no repo", "publica a versão nova", ou "/publish-skill". Também use quando a usuária acabou de criar/editar uma skill em ~/.claude/skills/ e quer subir pro repo central. NÃO use para skills de plugins de terceiros (ckl-discovery, anthropic-skills, etc) — só skills próprias.
 ---
 <!-- version: 2026-05-18 -->
 
@@ -190,19 +190,58 @@ Cuidados:
 - Preservar permissões de execução de scripts (ex: `.sh`, `.swift`)
 - Não copiar arquivos `*.local.md` ou outros marcados como locais (se houver convenção)
 
+### Etapa 6.5 — Bump de versão do plugin (CRÍTICO pro marketplace)
+
+**O Claude Code marketplace usa `plugin.json.version` pra detectar atualizações.** Sem bump, ninguém é notificado da skill nova/atualizada.
+
+Regras de bump (semver simplificado):
+
+| Tipo de mudança | Bump | Exemplo |
+|---|---|---|
+| `feat` — skill nova ou novo comportamento | **minor** | `0.2.0` → `0.3.0` |
+| `fix` — correção de bug em skill existente | **patch** | `0.2.0` → `0.2.1` |
+| `chore` / `docs` — ajuste de copy, refactor de doc | **patch** ou **sem bump** | perguntar à usuária |
+
+**Como aplicar:**
+
+```bash
+# 1. Ler versão atual
+CURRENT=$(jq -r '.version' plugins/ohana-pm/.claude-plugin/plugin.json)
+echo "Versão atual: $CURRENT"
+
+# 2. Calcular nova versão (manual ou via jq)
+# Exemplos:
+#   0.2.0 → minor → 0.3.0
+#   0.2.0 → patch → 0.2.1
+NEW="0.3.0"  # confirmar com a usuária antes
+
+# 3. Atualizar os DOIS JSONs em sync
+jq --arg v "$NEW" '.version = $v' plugins/ohana-pm/.claude-plugin/plugin.json > /tmp/plugin.json && mv /tmp/plugin.json plugins/ohana-pm/.claude-plugin/plugin.json
+jq --arg v "$NEW" '.metadata.version = $v' .claude-plugin/marketplace.json > /tmp/mkt.json && mv /tmp/mkt.json .claude-plugin/marketplace.json
+```
+
+**Sempre confirmar com a usuária** o tipo de bump antes de aplicar. Mostrar:
+- Versão atual
+- Versão proposta
+- Justificativa (qual tipo de mudança)
+
 ### Etapa 7 — Stage + commit
 
 ```bash
 cd <target>
-git add skills/<name>/
+git add skills-src/<name>/ plugins/ohana-pm/skills/<name>/ \
+        plugins/ohana-pm/.claude-plugin/plugin.json \
+        .claude-plugin/marketplace.json
 git status                       # confirmar que só o esperado tá staged
 git diff --staged --stat         # mostrar à usuária resumo das mudanças
 ```
 
 **Mostrar para a usuária** antes de commitar:
 - Arquivos novos
-- Arquivos modificados
+- Arquivos modificados (incluindo os JSONs de versão)
 - Total de linhas adicionadas/removidas
+
+**Convenção: 1 commit só.** A skill nova/atualizada + version bump entram juntos no mesmo commit — é a mesma mudança semântica ("adicionei skill X, então bumpei versão").
 
 **Commit** (depois de aprovado):
 
@@ -296,6 +335,8 @@ Perguntar:
 - ❌ "🤖 Generated with Claude Code" ou frases similares no PR body
 - ❌ Encher de emojis o PR description (a usuária prefere PR sóbrio)
 - ❌ Publicar skill sem README — se faltar, criar antes (Etapa 5.5)
+- ❌ **Publicar sem version bump** — toda mudança de skill precisa bumpar `plugin.json` + `marketplace.json` (Etapa 6.5). Sem bump, o marketplace não detecta update.
+- ❌ Bumpar só um dos JSONs — sempre os dois em sync (`plugin.json` e `marketplace.json`)
 
 ## Convenções do repo ohana-skills
 
