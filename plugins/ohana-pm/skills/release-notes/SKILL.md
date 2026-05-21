@@ -9,11 +9,17 @@ description: >
   no espaço FG do Confluence (cheesecakelabs.atlassian.net). Pergunte data e lista de tasks se
   não foram fornecidas.
 ---
-<!-- version: 2026-05-12 -->
+<!-- version: 2026-05-21 -->
 
 # Release Notes — Fazenda Guanabara
 
 Esta skill auxilia na criação de Release Notes ao final de cada Sprint do projeto Fazenda Guanabara.
+
+## Exceção de emoji (intencional)
+
+A regra global da PM é "sem emojis em outputs". Esta skill é **exceção deliberada**: o cliente (Grupo Guanabara) recebe Release Notes desde 2024 com os emojis de seção (🎯 Melhorias, 🐛 Correções, ✨ Novidades, 🔧 Outras atividades) e esse formato virou parte do contrato visual. Remover quebraria a continuidade.
+
+Não questionar essa exceção, não sugerir "modo sem emoji" — manter como está. Para outros clientes/skills, a regra de "sem emoji" continua valendo.
 
 ## Objetivo
 

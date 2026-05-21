@@ -4,14 +4,14 @@ description: >
   Registra iniciativas de PM no portfólio de carreira da Ohana em ~/Documents/Career/.
   Lê o contexto da conversa atual, extrai a narrativa da iniciativa (dor → desejo →
   evolução → resultado → papel) e gera um arquivo YYYY-MM_slug.md no formato padrão
-  do portfólio. SEMPRE use esta skill quando a Ohana pedir para "registrar no career",
-  "documentar no portfólio", "criar entry de carreira", "adicionar ao portfólio",
-  "salvar isso no career", "documenta essa iniciativa", "quero registrar isso", ou
-  invocar /career. Use também ao final de qualquer conversa em que claramente foi
-  concluída uma iniciativa relevante de PM e a Ohana pede pra documentar.
+  do portfólio. Use APENAS quando a Ohana pedir explicitamente, com triggers como:
+  "registrar no career", "documentar no portfólio", "criar entry de carreira",
+  "adicionar ao portfólio", "salvar isso no career", "documenta essa iniciativa",
+  "quero registrar isso", ou invocar /career. NÃO acionar proativamente ao final de
+  conversas mesmo que pareça uma iniciativa concluída: o registro de portfólio é
+  decisão consciente da Ohana, não automática.
 ---
-<!-- version: 2026-05-18 -->
-<!-- environments: cli -->
+<!-- version: 2026-05-21 -->
 
 # career-log
 

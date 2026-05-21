@@ -15,7 +15,7 @@ description: >
   preserva os [x] que a PM marcou, refiltra todas as reuniões da semana do zero e
   reescreve o restante. Sempre execute direto, sem perguntar antes de buscar.
 ---
-<!-- version: 2026-05-12 -->
+<!-- version: 2026-05-21 -->
 
 # Weekly To-Do Skill
 
@@ -30,17 +30,12 @@ das reuniões da semana corrente no Granola, com persistência entre execuções
 /my-pendings linkfin sossiety
 ```
 
-Argumentos são identificadores de projeto. Use o mapeamento abaixo. Identificador
-desconhecido: pergunte qual string deve ser buscada no título das reuniões.
+Argumentos são identificadores de projeto. Mapeamento atual em
+[references/identifiers.md](references/identifiers.md). A usuária pode editar esse
+arquivo direto pra adicionar/remover projetos, sem republicar a skill.
 
-### Mapeamento de identificadores
-
-| Argumento | Strings a casar (case-insensitive) |
-|-----------|-------------------------------------|
-| fg, guanabara, fazenda | "Fazenda Guanabara", "FG" |
-| sossiety | "sOSSiety", "sossiety" |
-| trukkit | "Trukkit" |
-| linkfin | "LinkFin", "Linkfin" |
+Identificador desconhecido: pergunte qual string deve ser buscada no título das
+reuniões antes de filtrar.
 
 ## Conceito central: três buckets
 

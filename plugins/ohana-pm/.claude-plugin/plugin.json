@@ -1,7 +1,7 @@
 {
   "name": "ohana-pm",
   "description": "PM toolkit: status reports, sprint planning, weekly to-do, prototypes, and per-project contexts.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Ohana Lohmann",
     "email": "ohana.lohmann@ckl.io"

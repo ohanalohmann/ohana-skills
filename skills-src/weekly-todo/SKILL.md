@@ -15,7 +15,7 @@ description: >
   preserva os [x] que a PM marcou, refiltra todas as reuniões da semana do zero e
   reescreve o restante. Sempre execute direto, sem perguntar antes de buscar.
 ---
-<!-- version: 2026-05-12 -->
+<!-- version: 2026-05-21 -->
 
 # Weekly To-Do Skill
 
@@ -30,17 +30,12 @@ das reuniões da semana corrente no Granola, com persistência entre execuções
 /my-pendings linkfin sossiety
 ```
 
-Argumentos são identificadores de projeto. Use o mapeamento abaixo. Identificador
-desconhecido: pergunte qual string deve ser buscada no título das reuniões.
+Argumentos são identificadores de projeto. Mapeamento atual em
+[references/identifiers.md](references/identifiers.md). A usuária pode editar esse
+arquivo direto pra adicionar/remover projetos, sem republicar a skill.
 
-### Mapeamento de identificadores
-
-| Argumento | Strings a casar (case-insensitive) |
-|-----------|-------------------------------------|
-| fg, guanabara, fazenda | "Fazenda Guanabara", "FG" |
-| sossiety | "sOSSiety", "sossiety" |
-| trukkit | "Trukkit" |
-| linkfin | "LinkFin", "Linkfin" |
+Identificador desconhecido: pergunte qual string deve ser buscada no título das
+reuniões antes de filtrar.
 
 ## Conceito central: três buckets
 
@@ -67,13 +62,11 @@ rotina dura semanas/meses, fora de escopo provavelmente está em outro lugar.
 Determine o número da semana ISO (ex: `2026-W19`) e o caminho de persistência:
 
 ```
-{{OUTPUT_DIR}}/<YYYY-Www>.md
+~/Documents/to-do/weekly/<YYYY-Www>.md
 ```
 
-<!-- IF:cli -->
-Use o caminho absoluto expandido (`{{OUTPUT_DIR_ABS}}/...`) ao
+Use o caminho absoluto expandido (`/Users/<user>/Documents/to-do/weekly/...`) ao
 chamar Read/Write — essas tools não expandem `~` sozinhas.
-<!-- ENDIF -->
 
 Tente ler o arquivo da semana anterior (`<YYYY-W(N-1)>.md`). Se existir, parseie por
 seção:
@@ -87,7 +80,7 @@ Se não existir arquivo anterior, siga sem carry-over.
 
 ### Passo 2: Buscar reuniões da semana
 
-Use `{{GRANOLA}}list_meetings` com `time_range: "this_week"`. Filtre o
+Use `mcp__claude_ai_Granola__list_meetings` com `time_range: "this_week"`. Filtre o
 resultado em memória casando títulos com as strings dos identificadores passados.
 Filtro client-side, não tente passar para o servidor.
 
@@ -103,7 +96,7 @@ fora de escopo que o usuário queira incluir manualmente.
 
 ### Passo 3: Puxar detalhes em batch
 
-Use `{{GRANOLA}}get_meetings` com a lista de IDs filtrados (máx 10 por
+Use `mcp__claude_ai_Granola__get_meetings` com a lista de IDs filtrados (máx 10 por
 chamada, paralelize se precisar). Não use `query_granola_meetings`: precisa do summary
 estruturado.
 
@@ -175,15 +168,9 @@ Esse passo existe porque a PM sempre tem coisas na cabeça que não estavam nas 
 
 ### Passo 7: Gerar arquivo persistente e mostrar resumo
 
-<!-- IF:cli -->
-Crie/sobrescreva `{{OUTPUT_DIR}}/<YYYY-Www>.md` no formato abaixo, apresente
+Crie/sobrescreva `~/Documents/to-do/weekly/<YYYY-Www>.md` no formato abaixo, apresente
 resumo conciso no chat e mostre o caminho absoluto do arquivo gerado (ex:
-`{{OUTPUT_DIR_ABS}}/2026-W20.md`) para a PM abrir direto.
-<!-- ENDIF -->
-<!-- IF:cloud -->
-Crie/sobrescreva `{{OUTPUT_DIR}}/<YYYY-Www>.md` no formato abaixo. Apresente
-resumo conciso no chat e use `present_files`.
-<!-- ENDIF -->
+`/Users/<user>/Documents/to-do/weekly/2026-W20.md`) para a PM abrir direto.
 
 ## Formato do arquivo persistente
 
@@ -231,12 +218,7 @@ Regras do arquivo:
 ## Formato do resumo no chat
 
 ```
-<!-- IF:cli -->
 Arquivo gerado: <caminho absoluto>
-<!-- ENDIF -->
-<!-- IF:cloud -->
-Arquivo gerado: <caminho>
-<!-- ENDIF -->
 
 [Projeto 1]: N pendências (X novas, Y arrastando)
 [Projeto 2]: N pendências (X novas, Y arrastando)
@@ -299,28 +281,16 @@ Input do usuário: `/weekly-todo fg sossiety`
 
 Sequência:
 
-<!-- IF:cli -->
-1. Calcular semana (ex: 2026-W19) e tentar ler `{{OUTPUT_DIR}}/2026-W18.md`
-2. `{{GRANOLA}}list_meetings(time_range="this_week")`, filtrar TODAS as
+1. Calcular semana (ex: 2026-W19) e tentar ler `~/Documents/to-do/weekly/2026-W18.md`
+2. `mcp__claude_ai_Granola__list_meetings(time_range="this_week")`, filtrar TODAS as
    reuniões da semana por "Fazenda Guanabara"/"FG" e "sOSSiety", mostrar lista pra
    validação rápida
-3. `{{GRANOLA}}get_meetings([ids...])` em batch
+3. `mcp__claude_ai_Granola__get_meetings([ids...])` em batch
 4. Extrair action items da PM, classificar nos 3 buckets
 5. Mesclar com carry-over de `2026-W18.md` (e com `2026-W19.md` se já existir, para
    preservar `[x]`), deduplicar, taggear arrastões
 6. Perguntar à PM se quer adicionar algo manualmente
-7. Salvar `{{OUTPUT_DIR}}/2026-W19.md`, apresentar resumo no chat e mostrar
+7. Salvar `~/Documents/to-do/weekly/2026-W19.md`, apresentar resumo no chat e mostrar
    o caminho absoluto do arquivo gerado
-<!-- ENDIF -->
-<!-- IF:cloud -->
-1. Calcular semana (ex: 2026-W19) e tentar ler `2026-W18.md`
-2. `{{GRANOLA}}list_meetings(time_range="this_week")`, filtrar TODAS as reuniões da semana
-   por "Fazenda Guanabara"/"FG" e "sOSSiety", mostrar lista pra validação rápida
-3. `{{GRANOLA}}get_meetings([ids...])` em batch
-4. Extrair action items da PM, classificar nos 3 buckets
-5. Mesclar com carry-over de `2026-W18.md`, deduplicar, taggear arrastões
-6. Perguntar à PM se quer adicionar algo manualmente
-7. Salvar `2026-W19.md`, apresentar resumo, `present_files`
-<!-- ENDIF -->
 
 Output: arquivo persistente + resumo conciso no chat.

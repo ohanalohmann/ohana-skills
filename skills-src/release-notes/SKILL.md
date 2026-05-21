@@ -9,11 +9,17 @@ description: >
   no espaço FG do Confluence (cheesecakelabs.atlassian.net). Pergunte data e lista de tasks se
   não foram fornecidas.
 ---
-<!-- version: 2026-05-12 -->
+<!-- version: 2026-05-21 -->
 
 # Release Notes — Fazenda Guanabara
 
 Esta skill auxilia na criação de Release Notes ao final de cada Sprint do projeto Fazenda Guanabara.
+
+## Exceção de emoji (intencional)
+
+A regra global da PM é "sem emojis em outputs". Esta skill é **exceção deliberada**: o cliente (Grupo Guanabara) recebe Release Notes desde 2024 com os emojis de seção (🎯 Melhorias, 🐛 Correções, ✨ Novidades, 🔧 Outras atividades) e esse formato virou parte do contrato visual. Remover quebraria a continuidade.
+
+Não questionar essa exceção, não sugerir "modo sem emoji" — manter como está. Para outros clientes/skills, a regra de "sem emoji" continua valendo.
 
 ## Objetivo
 
@@ -47,7 +53,7 @@ Use esta skill quando:
 ### 2. Revisão das Especificações
 
 Para cada task incluída:
-1. Use o MCP do Atlassian para buscar detalhes da task: `{{ATLASSIAN}}getJiraIssue`
+1. Use o MCP do Atlassian para buscar detalhes da task: `mcp__claude_ai_Atlassian__getJiraIssue`
 2. Leia a especificação (campo description) para entender:
    - O que foi implementado
    - O problema que resolve
@@ -183,7 +189,7 @@ _Qualquer dúvida ou feedback, estamos à disposição!_
 
 ### 6. Criação da Página
 
-Use o MCP do Atlassian: `{{ATLASSIAN}}createConfluencePage` com:
+Use o MCP do Atlassian: `mcp__claude_ai_Atlassian__createConfluencePage` com:
 - `spaceId`: Espaço FG (Fazenda Guanabara)
 - `parentId`: `4576411650`
 - `title`: Data formatada (ex: "04/02/2026 - Grupo Guanabara")
@@ -195,12 +201,12 @@ Use o MCP do Atlassian: `{{ATLASSIAN}}createConfluencePage` com:
 ## Workflow Completo
 
 1. **Coleta:** Perguntar Sprint, data e lista de tasks
-2. **Busca:** Usar `{{ATLASSIAN}}getJiraIssue` para cada task da lista
+2. **Busca:** Usar `mcp__claude_ai_Atlassian__getJiraIssue` para cada task da lista
 3. **Análise:** Revisar especificação e categorizar (Melhoria/Bug/Novidade)
 4. **Validação:** Confirmar títulos amigáveis com usuário se necessário
 5. **Escrita:** Criar explicações BREVES focadas no benefício
 6. **Organização:** Agrupar por categoria (🎯 Melhorias, 🐛 Correções, ✨ Novidades, 🔧 Outras atividades)
-7. **Criação:** Criar página filha no Confluence com `{{ATLASSIAN}}createConfluencePage`
+7. **Criação:** Criar página filha no Confluence com `mcp__claude_ai_Atlassian__createConfluencePage`
 8. **Confirmação:** Retornar link da página criada para o usuário
 
 ---

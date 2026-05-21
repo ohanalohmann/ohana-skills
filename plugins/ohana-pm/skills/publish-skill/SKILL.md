@@ -2,7 +2,6 @@
 name: publish-skill
 description: Publica skills locais (de ~/.claude/skills/<name>/) para o repo ohana-skills no GitHub com PRs padronizados em Conventional Commits. Detecta se é skill nova (feat) ou atualização (chore/fix), cria branch limpo a partir de main atualizada, valida estrutura mínima, copia arquivos (incluindo scripts/), bumpa as versões em plugin.json e marketplace.json pra notificar o marketplace, commita tudo num único commit, faz push e abre PR via `gh` com template estruturado. Use SEMPRE que o usuário pedir "publica essa skill", "manda pro repo ohana-skills", "abre PR dessa skill", "atualiza a skill X no repo", "publica a versão nova", ou "/publish-skill". Também use quando a usuária acabou de criar/editar uma skill em ~/.claude/skills/ e quer subir pro repo central. NÃO use para skills de plugins de terceiros (ckl-discovery, anthropic-skills, etc) — só skills próprias.
 ---
-<!-- version: 2026-05-18 -->
 
 # publish-skill — Publica skills no ohana-skills com PRs padronizados
 
@@ -236,6 +235,8 @@ git status                       # confirmar que só o esperado tá staged
 git diff --staged --stat         # mostrar à usuária resumo das mudanças
 ```
 
+> **Inclui `references/`, `scripts/` e qualquer subdir automaticamente.** O `git add plugins/ohana-pm/skills/<name>/` recursiona — arquivos reutilizáveis (ex: `references/worktree-check.md`) entram no PR sem precisar listar manualmente.
+
 **Mostrar para a usuária** antes de commitar:
 - Arquivos novos
 - Arquivos modificados (incluindo os JSONs de versão)
@@ -359,6 +360,9 @@ Perguntar:
 1. Confirmação da skill source identificada
 2. Status do repo target (clean/sujo, branch atual, PRs em aberto)
 3. Lista de arquivos que vão ser publicados (antes de copiar)
-4. Diff staged antes de commitar
-5. URL do PR criado
-6. Branch name + resumo final
+4. Versão atual → nova (bump aplicado em plugin.json + marketplace.json)
+5. Diff staged antes de commitar
+6. URL do PR criado
+7. Branch name + resumo final
+
+<!-- version: 2026-05-21 -->

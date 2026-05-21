@@ -7,17 +7,13 @@ description: >
   Esta skill busca as issues automaticamente no Jira a partir de uma issue de referência ou do número da sprint.
   Não pergunte nada antes de buscar — execute a busca direto e apresente a lista para aprovação.
 ---
-<!-- version: 2026-05-12 -->
+<!-- version: 2026-05-21 -->
 
 # Sprint Email — Fazenda Guanabara
 
-## Destinatários (sempre fixos)
+## Config (destinatários, IDs, JQL)
 
-| Campo | Valor |
-|-------|-------|
-| **Para** | `cbaccarat@fguanabara.com.br`, `victor@fguanabara.com.br` |
-| **CC** | `cklguanabara@ckl.io` |
-| **Assunto** | `[CKL/GGuanabara] Planejamento Sprint {N}` |
+Todos os IDs externos (cloudId, parent page, custom fields), destinatários do email e templates de assunto estão em [references/config.md](references/config.md). Editar lá quando mudar time do cliente, board, ou estrutura.
 
 ---
 
