@@ -228,7 +228,7 @@ jq --arg v "$NEW" '.metadata.version = $v' .claude-plugin/marketplace.json > /tm
 
 ```bash
 cd <target>
-git add plugins/ohana-pm/skills/<name>/ \
+git add skills-src/<name>/ plugins/ohana-pm/skills/<name>/ \
         plugins/ohana-pm/.claude-plugin/plugin.json \
         .claude-plugin/marketplace.json
 git status                       # confirmar que só o esperado tá staged

@@ -7,17 +7,13 @@ description: >
   Esta skill busca as issues automaticamente no Jira a partir de uma issue de referência ou do número da sprint.
   Não pergunte nada antes de buscar — execute a busca direto e apresente a lista para aprovação.
 ---
-<!-- version: 2026-05-12 -->
+<!-- version: 2026-05-21 -->
 
 # Sprint Email — Fazenda Guanabara
 
-## Destinatários (sempre fixos)
+## Config (destinatários, IDs, JQL)
 
-| Campo | Valor |
-|-------|-------|
-| **Para** | `cbaccarat@fguanabara.com.br`, `victor@fguanabara.com.br` |
-| **CC** | `cklguanabara@ckl.io` |
-| **Assunto** | `[CKL/GGuanabara] Planejamento Sprint {N}` |
+Todos os IDs externos (cloudId, parent page, custom fields), destinatários do email e templates de assunto estão em [references/config.md](references/config.md). Editar lá quando mudar time do cliente, board, ou estrutura.
 
 ---
 
@@ -27,7 +23,7 @@ O usuário fornece uma issue de referência (ex: `FG-2939`) ou o número da spri
 
 ### 1a — Descobrir o sprint ID a partir de uma issue de referência
 
-Use `{{ATLASSIAN}}getJiraIssue` com `expand: "names"` na issue de referência. O campo `customfield_10008` retorna os dados da sprint:
+Use `mcp__claude_ai_Atlassian__getJiraIssue` com `expand: "names"` na issue de referência. O campo `customfield_10008` retorna os dados da sprint:
 
 ```json
 "customfield_10008": [
@@ -147,7 +143,7 @@ O email comunica o que **será feito** na sprint — nunca use passado.
 
 ## Passo 5 — Criar o rascunho no Gmail
 
-Use `{{GMAIL}}create_draft` com `htmlBody`. Não peça aprovação adicional — o usuário já aprovou a lista no Passo 2.
+Use `mcp__claude_ai_Gmail__create_draft` com `htmlBody`. Não peça aprovação adicional — o usuário já aprovou a lista no Passo 2.
 
 ### Template HTML
 
