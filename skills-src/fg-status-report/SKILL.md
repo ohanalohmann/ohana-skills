@@ -12,7 +12,7 @@ description: >
   decisões do FG", "rodar a pipeline do FG", "criar status report do Fazenda", ou
   variações. Não envia nada externamente; tudo roda local.
 ---
-<!-- version: 2026-05-21 -->
+<!-- version: 2026-07-09 -->
 
 # FG Status Report — Skill
 
@@ -207,6 +207,7 @@ Acionado por `/fg-status-report YYYY-MM` (sem outro subcomando) ou `/fg-status-r
    - fields: `["summary", "status", "issuetype", "resolutiondate", "customfield_10026", "customfield_10008", "parent"]`
    - maxResults: 100
    - **Se a resposta for grande e salvar em arquivo temp**, parsear o arquivo com Python pra extrair os campos relevantes em lista de dicts e salvar em `/tmp/fg_jira_YYYY-MM.json` com formato `[{key, issuetype, summary, points, sprint, resolved, parent}, ...]`
+   - **Formato do resultado do MCP**: quando salvo em arquivo, é um array `[{type, text}, ...]`. O **primeiro** elemento costuma ser um aviso de deprecação (texto solto); o JSON com os issues fica no **último** elemento (`.text` → objeto com `.issues`). Parseie o último elemento, não o primeiro.
    - **IMPORTANTE**: o campo é `issuetype` (não `type`). Valores aceitos: `"Bug"`, `"Improvement"`, `"Feature"`, `"Task"`.
 
 3. **Pull do Gmail** via MCP do Gmail (ferramenta `search_threads`). O ID do servidor varia entre instalações; use ToolSearch com keyword `gmail search_threads` se não souber o nome exato. Tipicamente `mcp__<id>__search_threads`:
@@ -221,11 +222,26 @@ Acionado por `/fg-status-report YYYY-MM` (sem outro subcomando) ou `/fg-status-r
      /tmp/fg_jira_YYYY-MM.json /tmp/fg_chamados_YYYY-MM.json /tmp/fg_melhorias_YYYY-MM.json
    ```
 
-5. **Dizer ao usuário** o path do `review.md` gerado e orientar a próxima etapa:
+5. **Preencher as seções 5 (Pontos de Atenção e Comunicados) e 6 (Próximos Passos e Pedidos)** a partir de fontes cliente-facing. O `generate_review.py` pré-preenche essas seções a partir do `_pm/`, mas esse conteúdo desatualiza rápido: **sobrescreva** as seções 5 e 6 com base em, nesta ordem de preferência:
+
+   1. **Project Knowledge no Confluence** (fonte primária): páginas de Risks, Decisions, Opportunities e as weeklies do mês alvo no space `FG`. Localize via a skill `/project` (registry na space PKAI) ou buscando as páginas do FG diretamente. Extraia riscos/comunicados ativos no mês → seção 5; decisões, próximos passos e pedidos ao cliente → seção 6.
+   2. **Fallback — Slack**: se o Project Knowledge não estiver acessível, leia os status reports do canal de negócio `#client_fazenda_guanabara_business` (ID `C04MM4BDTS6`) do mês alvo. Pode incluir o status report mais recente **mesmo que já seja do mês seguinte** — as seções 5 e 6 são forward-looking e o report é entregue no início do mês seguinte, então avanços recentes valem a menção.
+
+   **Não use o `_pm/` como fonte destas seções** (ele alimenta o weekly interno, não o report do cliente). Se nem Confluence nem Slack estiverem acessíveis, avise a PM e deixe o pré-preenchido do `_pm/` como rascunho a revisar.
+
+   **Tom das seções 5 e 6 (cliente-facing):** quem lê o report é o cliente (no FG, o Caio). Escreva em português, em voz "nós" (CKL), tom profissional e cordial. Regras:
+   - Nada de jargão ou detalhe interno: sem bloqueios internos (ex: liberação de contas/API keys, "USD X dedicados"), sem enquadramento comercial (ex: "manter um time maior depende de novas demandas"), sem mecânica interna de agendamento.
+   - Marcos positivos primeiro, com clareza do valor pro cliente.
+   - **Registre decisões explicitamente** quando houver (ex: "optamos por não disponibilizar X por ora, mantendo Y"), sempre com o motivo em linguagem acessível.
+   - Pedidos ao cliente (seção 6) diretos e justificados: o que precisamos e por quê.
+   - Sempre mostrar a proposta das duas seções à PM e aguardar ajustes antes do ingest.
+
+6. **Dizer ao usuário** o path do `review.md` gerado e orientar a próxima etapa:
    - "Revise o arquivo em `~/Documents/Work/Clients/Fazenda-Guanabara/status-reports/YYYY-MM/review.md`"
    - "Marque `[x]` nas tarefas que entram"
    - "Preencha investimento e horas no topo"
    - "Classifique cada bug como Novo/Antigo"
+   - "Revise as seções 5 e 6 (já pré-preenchidas do Confluence/Slack) e ajuste o tom"
    - "Quando estiver pronto, rode `/fg-status-report ingest YYYY-MM`"
 
 ### Modo 2 — `ingest`
@@ -313,13 +329,14 @@ O `ingest.py` calcula automaticamente `distribution_pct/hours/cost` por módulo 
 
 Quando o YAML do mês já tem distribuição com projetos **fora dos módulos canônicos** (ex: "Viagem"), o auto-calc é skipado pra preservar override manual. Isso permite mapear iniciativas especiais (viagens, off-sites, módulos novos não rastreados em Jira) à mão.
 
-### Project Knowledge: pré-preenchimento de Riscos/Próximos Passos
+### Fonte das seções 5 e 6 (Pontos de Atenção / Próximos Passos)
 
-Ao gerar o review.md, o `generate_review.py` lê:
-- `_pm/00-risks.md`: extrai riscos com status `active` ou `mitigated` (skipa `resolved`)
-- `_pm/00-decisions.md`: extrai decisões do mês alvo (cabeçalho com YYYY-MM) que tenham `**Next step:**`
+O `generate_review.py` ainda pré-preenche essas seções a partir do `_pm/00-risks.md` e `_pm/00-decisions.md`, mas isso é apenas um **rascunho de partida** — esse conteúdo desatualiza rápido e tem tom interno. A fonte canônica dessas seções, que **sobrescreve** o pré-preenchido (passo 5 do modo `collect`), é, nesta ordem:
 
-Esses items entram pré-preenchidos nas seções 5 e 6 do review com tom interno. A PM **revisa e edita pra tom cliente-facing** (esconde nomes internos, suaviza fricções, foca em ações). Documentação dessa edição na conversa.
+1. **Project Knowledge no Confluence** (space `FG`): Risks, Decisions, Opportunities e weeklies do mês.
+2. **Slack** `#client_fazenda_guanabara_business` (`C04MM4BDTS6`): os status reports do mês, como fallback quando o Confluence não estiver acessível.
+
+O tom é sempre **cliente-facing** (ver regras no passo 5 do modo `collect`). O `_pm/` alimenta o weekly interno, não o report do cliente.
 
 ### Importante sobre segurança
 
